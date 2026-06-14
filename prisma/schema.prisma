@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum ShipmentStatus {
+  CREATED
+  PICKED_UP
+  IN_TRANSIT
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  FAILED
+  PENDING
+  PROCESSING
+}
+
+enum BatchStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  PARTIALLY_COMPLETED
+  FAILED
+}
+
+enum BatchItemStatus {
+  PENDING
+  PROCESSING
+  SUCCESS
+  FAILED
+  SKIPPED
+}
+
+model Order {
+  id                String         @id @default(uuid())
+  orderId           String         @unique
+  courierPartner    String
+  courierOrderId    String?
+  awbNumber         String?
+  status            ShipmentStatus @default(PENDING)
+  requestPayload    String
+  responsePayload   String?
+  errorMessage      String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  trackingHistory   TrackingEvent[]
+
+  @@index([courierPartner])
+  @@index([awbNumber])
+  @@index([status])
+}
+
+model TrackingEvent {
+  id              String         @id @default(uuid())
+  orderId         String
+  order           Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status          ShipmentStatus
+  rawPayload      String
+  courierStatus   String?
+  location        String?
+  createdAt       DateTime       @default(now())
+
+  @@index([orderId])
+}
+
+model Batch {
+  id              String      @id @default(uuid())
+  status          BatchStatus @default(PENDING)
+  totalOrders     Int
+  successCount    Int         @default(0)
+  failureCount    Int         @default(0)
+  skippedCount    Int         @default(0)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  completedAt     DateTime?
+  items           BatchItem[]
+
+  @@index([status])
+}
+
+model BatchItem {
+  id              String          @id @default(uuid())
+  batchId         String
+  batch           Batch           @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  orderId         String
+  internalOrderId String?
+  status          BatchItemStatus @default(PENDING)
+  errorCode       String?
+  errorMessage    String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@unique([batchId, orderId])
+  @@index([batchId])
+}

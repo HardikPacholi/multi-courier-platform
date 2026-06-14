@@ -1,0 +1,41 @@
+{
+  "name": "multi-courier-platform",
+  "version": "1.0.0",
+  "description": "Multi-Courier Integration Platform - unified logistics API",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:push": "prisma db push",
+    "postinstall": "prisma generate",
+    "test": "jest --runInBand",
+    "lint": "tsc --noEmit"
+  },
+  "keywords": ["courier", "logistics", "urbanebolt", "integration"],
+  "license": "MIT",
+  "dependencies": {
+    "@prisma/client": "^6.9.0",
+    "axios": "^1.9.0",
+    "axios-retry": "^4.5.0",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "p-queue": "^8.1.0",
+    "uuid": "^11.1.0",
+    "winston": "^3.17.0",
+    "zod": "^3.25.36"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.2",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.15.21",
+    "@types/uuid": "^10.0.0",
+    "jest": "^29.7.0",
+    "prisma": "^6.9.0",
+    "ts-jest": "^29.3.4",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

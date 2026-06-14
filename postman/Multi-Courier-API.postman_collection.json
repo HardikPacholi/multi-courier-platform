@@ -1,0 +1,116 @@
+{
+  "info": {
+    "name": "Multi-Courier Integration Platform",
+    "description": "Unified logistics API for e-commerce courier integrations",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "orderId", "value": "ORD-001" },
+    { "key": "batchId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Create Order (Mock Courier)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  const json = pm.response.json();",
+              "  pm.collectionVariables.set('orderId', json.data.order_id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"order_id\": \"ORD-{{$timestamp}}\",\n  \"courier_partner\": \"mockcourier\",\n  \"pay_mode\": \"PPD\",\n  \"service_type\": \"SDD\",\n  \"shipper\": {\n    \"name\": \"Acme Store\",\n    \"email\": \"shipper@acme.com\",\n    \"mobile\": \"9876543210\",\n    \"address\": \"123 Warehouse Lane\",\n    \"city\": \"Gurgaon\",\n    \"state\": \"Haryana\",\n    \"pincode\": \"122001\",\n    \"country\": \"INDIA\",\n    \"addressType\": \"Seller\"\n  },\n  \"consignee\": {\n    \"name\": \"John Doe\",\n    \"email\": \"john@example.com\",\n    \"mobile\": \"9123456780\",\n    \"address\": \"456 Customer Street\",\n    \"city\": \"Delhi\",\n    \"state\": \"Delhi\",\n    \"pincode\": \"110001\",\n    \"country\": \"INDIA\",\n    \"addressType\": \"Home\"\n  },\n  \"items\": [\n    {\n      \"description\": \"Books\",\n      \"quantity\": 1,\n      \"weight\": 1.5,\n      \"length\": 20,\n      \"breadth\": 15,\n      \"height\": 10,\n      \"declaredValue\": 500\n    }\n  ],\n  \"invoice_number\": \"INV-001\",\n  \"invoice_value\": 500\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/orders"
+      }
+    },
+    {
+      "name": "Create Order (UrbaneBolt)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"order_id\": \"UB-{{$timestamp}}\",\n  \"courier_partner\": \"urbanebolt\",\n  \"pay_mode\": \"COD\",\n  \"service_type\": \"SDD\",\n  \"shipper\": {\n    \"name\": \"Rohit Athaley\",\n    \"email\": \"bhopal@mbdgroup.com\",\n    \"mobile\": \"9425018023\",\n    \"address\": \"HOLY FAITH INTERNATIONAL P LTD, Plot No.l37-138-139 Sector-I\",\n    \"city\": \"Govindpura\",\n    \"state\": \"BHOPAL\",\n    \"pincode\": \"122017\",\n    \"country\": \"INDIA\",\n    \"addressType\": \"Seller\"\n  },\n  \"consignee\": {\n    \"name\": \"Satyam Convent School\",\n    \"email\": \"TEST2@AIL.COM\",\n    \"mobile\": \"8320226438\",\n    \"address\": \"Plot No. 26-27, Om Nagar Society, Surat\",\n    \"city\": \"Surat\",\n    \"state\": \"GUJRAT\",\n    \"pincode\": \"122001\",\n    \"country\": \"INDIA\",\n    \"addressType\": \"Home\"\n  },\n  \"items\": [\n    {\n      \"description\": \"BOOKS\",\n      \"quantity\": 1,\n      \"weight\": 1.1,\n      \"length\": 12,\n      \"breadth\": 10,\n      \"height\": 10,\n      \"declaredValue\": 100,\n      \"collectableValue\": 1\n    }\n  ],\n  \"invoice_number\": \"INV0002\",\n  \"invoice_date\": \"2024-10-02\",\n  \"invoice_value\": 10\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/orders"
+      }
+    },
+    {
+      "name": "Get Order",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/orders/{{orderId}}"
+      }
+    },
+    {
+      "name": "Track Order",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/track"
+      }
+    },
+    {
+      "name": "Cancel Order",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/cancel"
+      }
+    },
+    {
+      "name": "Bulk Create Orders",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 202) {",
+              "  const json = pm.response.json();",
+              "  pm.collectionVariables.set('batchId', json.data.batch_id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orders\": [\n    {\n      \"order_id\": \"BULK-{{$timestamp}}-1\",\n      \"courier_partner\": \"mockcourier\",\n      \"pay_mode\": \"COD\",\n      \"shipper\": {\n        \"name\": \"Acme Store\",\n        \"mobile\": \"9876543210\",\n        \"address\": \"123 Warehouse Lane\",\n        \"city\": \"Gurgaon\",\n        \"state\": \"Haryana\",\n        \"pincode\": \"122001\"\n      },\n      \"consignee\": {\n        \"name\": \"Customer One\",\n        \"mobile\": \"9123456780\",\n        \"address\": \"456 Street\",\n        \"city\": \"Delhi\",\n        \"state\": \"Delhi\",\n        \"pincode\": \"110001\"\n      },\n      \"items\": [{ \"description\": \"Item A\", \"quantity\": 1, \"weight\": 1, \"declaredValue\": 100 }]\n    },\n    {\n      \"order_id\": \"BULK-{{$timestamp}}-2\",\n      \"courier_partner\": \"mockcourier\",\n      \"pay_mode\": \"PPD\",\n      \"shipper\": {\n        \"name\": \"Acme Store\",\n        \"mobile\": \"9876543210\",\n        \"address\": \"123 Warehouse Lane\",\n        \"city\": \"Gurgaon\",\n        \"state\": \"Haryana\",\n        \"pincode\": \"122001\"\n      },\n      \"consignee\": {\n        \"name\": \"Customer Two\",\n        \"mobile\": \"9123456781\",\n        \"address\": \"789 Avenue\",\n        \"city\": \"Mumbai\",\n        \"state\": \"Maharashtra\",\n        \"pincode\": \"400001\"\n      },\n      \"items\": [{ \"description\": \"Item B\", \"quantity\": 2, \"weight\": 2, \"declaredValue\": 200 }]\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/orders/bulk"
+      }
+    },
+    {
+      "name": "Get Batch Status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/batches/{{batchId}}"
+      }
+    }
+  ]
+}
